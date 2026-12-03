@@ -1,24 +1,21 @@
-# Dungeon Slime
+﻿# Dungeon Slime
 
-A C# game project built with MonoGame and .NET 10 using the DesktopVK (Vulkan) backend.
+A small pixel-art sandbox built with C#, .NET 10, and MonoGame.
 
-## Getting started
+![Screenshot of the game](screenshot.png)
 
-Install the .NET 10 SDK and ensure your graphics drivers support Vulkan. From the repository root:
+## Run
+
+Install the .NET 10 SDK and a Vulkan-capable graphics driver, then run:
 
 ```sh
-dotnet build DungeonSlime.sln
 dotnet run --project DungeonSlime/DungeonSlime.csproj
 ```
 
-Press **Escape** or the gamepad **Back** button to exit.
+## Controls
 
-Press **F11**, **Alt+Enter**, or the gamepad **Start** button to toggle fullscreen. Fullscreen uses the display resolution; switching back restores the window size. Move Mario with the left thumbstick, D-pad, arrow keys, or WASD. The character faces the direction of horizontal movement and stays within the screen.
-
-The simple pixel character is defined in `DungeonSlime/MarioSprite.cs` and rendered at 4x scale with crisp pixel edges.
-
-## Project layout
-
-- `DungeonSlime/` — game entry point, update/draw logic, and content assets.
-- `MonoGameLibrary/` — shared `Core` class for window, graphics, content, and sprite rendering setup.
-- `DungeonSlime/Content/Content.mgcb` — MonoGame content pipeline configuration.
+- Move with A/D, left/right arrows, or the gamepad stick or D-pad.
+- Jump with Space, W, Up, or gamepad A.
+- Left-click a nearby tree three times to collect wood, or left-click a placed block to recover it.
+- Right-click nearby space above the floor to place a wood block. Blocks cost one wood and can be stood on.
+- Toggle fullscreen with F11, Alt+Enter, or gamepad Start. Press Escape or gamepad Back to exit.

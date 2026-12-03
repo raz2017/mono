@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary;
@@ -7,12 +8,17 @@ namespace DungeonSlime;
 
 public class Game1 : Core
 {
-    private const float CharacterSpeed = 300f;
     private const float CharacterScale = 4f;
 
+    private const float InteractionRange = 160f;
+    private WorldRenderer _worldRenderer;
+    private Player _player;
+    private readonly HashSet<Point> _woodBlocks = new();
+    private Rectangle _tree;
+    private int _treeHits;
+    private int _wood;
+    private MouseState _previousMouse;
     private Texture2D _character;
-    private Vector2 _characterPosition;
-    private bool _facingLeft;
     private bool _wasFullScreenTogglePressed;
 
     private Vector2 CharacterSize => new Vector2(_character.Width, _character.Height) * CharacterScale;
@@ -24,14 +30,18 @@ public class Game1 : Core
     protected override void LoadContent()
     {
         _character = MarioSprite.Create(Graphics.GraphicsDevice);
+        _worldRenderer = new WorldRenderer(GraphicsDevice, SpriteBatch);
+        _tree = new Rectangle(832, World.FloorY - 160, 96, 160);
+        UpdateTitle();
         Viewport viewport = Graphics.GraphicsDevice.Viewport;
-        _characterPosition = (new Vector2(viewport.Width, viewport.Height) - CharacterSize) / 2f;
+        _player = new Player(new Vector2((viewport.Width - CharacterSize.X) / 2f, World.FloorY - CharacterSize.Y), CharacterSize);
         base.LoadContent();
     }
 
     protected override void UnloadContent()
     {
         _character.Dispose();
+        _worldRenderer.Dispose();
         base.UnloadContent();
     }
 
@@ -47,7 +57,11 @@ public class Game1 : Core
         }
 
         HandleFullScreenInput(keyboard, gamePad);
-        MoveCharacter(ReadMovement(keyboard, gamePad), (float)gameTime.ElapsedGameTime.TotalSeconds);
+        bool jumpPressed = keyboard.IsKeyDown(Keys.Space) || keyboard.IsKeyDown(Keys.W)
+            || keyboard.IsKeyDown(Keys.Up) || gamePad.Buttons.A == ButtonState.Pressed;
+        _player.Update(ReadMovement(keyboard, gamePad), jumpPressed,
+            (float)gameTime.ElapsedGameTime.TotalSeconds, GraphicsDevice.Viewport.Width, _woodBlocks);
+        HandleMouse(Mouse.GetState());
 
         base.Update(gameTime);
     }
@@ -56,13 +70,63 @@ public class Game1 : Core
     {
         GraphicsDevice.Clear(Color.CornflowerBlue);
 
-        SpriteEffects effects = _facingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+        SpriteEffects effects = _player.FacingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
         SpriteBatch.Begin(samplerState: SamplerState.PointClamp);
-        SpriteBatch.Draw(_character, _characterPosition, null, Color.White,
+        _worldRenderer.DrawWorld(_woodBlocks, _tree, _treeHits);
+        SpriteBatch.Draw(_character, _player.Position, null, Color.White,
             0f, Vector2.Zero, CharacterScale, effects, 0f);
+        _worldRenderer.DrawInventory(_wood);
         SpriteBatch.End();
 
         base.Draw(gameTime);
+    }
+
+
+    private void HandleMouse(MouseState mouse)
+    {
+        Point cursor = new Point(mouse.X, mouse.Y);
+        Vector2 characterCenter = _player.Position + CharacterSize / 2f;
+        bool inRange = Vector2.Distance(characterCenter, cursor.ToVector2()) <= InteractionRange;
+
+        if (inRange && mouse.LeftButton == ButtonState.Pressed
+            && _previousMouse.LeftButton == ButtonState.Released
+            && _treeHits < 3 && _tree.Contains(cursor))
+        {
+            _treeHits++;
+            if (_treeHits == 3)
+                _wood += 10;
+            UpdateTitle();
+        }
+
+        if (inRange && mouse.LeftButton == ButtonState.Pressed
+            && _previousMouse.LeftButton == ButtonState.Released
+            && cursor.X >= 0 && cursor.Y >= 0
+            && _woodBlocks.Remove(new Point(cursor.X / World.TileSize, cursor.Y / World.TileSize)))
+        {
+            _wood++;
+            UpdateTitle();
+        }
+
+        if (inRange && mouse.RightButton == ButtonState.Pressed
+            && _previousMouse.RightButton == ButtonState.Released && _wood > 0
+            && cursor.X >= 0 && cursor.Y >= 0)
+        {
+            Point tile = new Point(cursor.X / World.TileSize, cursor.Y / World.TileSize);
+            Rectangle block = new Rectangle(tile.X * World.TileSize, tile.Y * World.TileSize, World.TileSize, World.TileSize);
+            Rectangle character = _player.Bounds;
+            if (block.Bottom <= World.FloorY && !block.Intersects(character) && (_treeHits >= 3 || !block.Intersects(_tree))
+                && _woodBlocks.Add(tile))
+            {
+                _wood--;
+                UpdateTitle();
+            }
+        }
+        _previousMouse = mouse;
+    }
+
+    private void UpdateTitle()
+    {
+        Window.Title = $"Dungeon Slime | Wood: {_wood} | Space/A: jump | Left click: chop/remove | Right click: build";
     }
 
     private void HandleFullScreenInput(KeyboardState keyboard, GamePadState gamePad)
@@ -78,37 +142,15 @@ public class Game1 : Core
         _wasFullScreenTogglePressed = fullScreenTogglePressed;
     }
 
-    private static Vector2 ReadMovement(KeyboardState keyboard, GamePadState gamePad)
+    private static float ReadMovement(KeyboardState keyboard, GamePadState gamePad)
     {
-        Vector2 movement = gamePad.ThumbSticks.Left;
-        // Thumbstick Y points up; screen Y points down.
-        movement.Y = -movement.Y;
-
+        float movement = gamePad.ThumbSticks.Left.X;
         if (gamePad.DPad.Left == ButtonState.Pressed || keyboard.IsKeyDown(Keys.Left) || keyboard.IsKeyDown(Keys.A))
-            movement.X -= 1f;
+            movement -= 1f;
         if (gamePad.DPad.Right == ButtonState.Pressed || keyboard.IsKeyDown(Keys.Right) || keyboard.IsKeyDown(Keys.D))
-            movement.X += 1f;
-        if (gamePad.DPad.Up == ButtonState.Pressed || keyboard.IsKeyDown(Keys.Up) || keyboard.IsKeyDown(Keys.W))
-            movement.Y -= 1f;
-        if (gamePad.DPad.Down == ButtonState.Pressed || keyboard.IsKeyDown(Keys.Down) || keyboard.IsKeyDown(Keys.S))
-            movement.Y += 1f;
-
-        if (movement.LengthSquared() > 1f)
-            movement.Normalize();
-
-        return movement;
+            movement += 1f;
+        return MathHelper.Clamp(movement, -1f, 1f);
     }
 
-    private void MoveCharacter(Vector2 movement, float elapsedSeconds)
-    {
-        if (movement.X != 0f)
-            _facingLeft = movement.X < 0f;
 
-        _characterPosition += movement * CharacterSpeed * elapsedSeconds;
-
-        Viewport viewport = GraphicsDevice.Viewport;
-        Vector2 maxPosition = Vector2.Max(Vector2.Zero,
-            new Vector2(viewport.Width, viewport.Height) - CharacterSize);
-        _characterPosition = Vector2.Clamp(_characterPosition, Vector2.Zero, maxPosition);
-    }
 }
