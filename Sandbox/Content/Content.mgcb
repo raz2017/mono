@@ -26,3 +26,8 @@
 /processorParam:Version=3.8.6.0
 /build:logo.png
 
+
+#begin TreeSway.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:TreeSway.fx

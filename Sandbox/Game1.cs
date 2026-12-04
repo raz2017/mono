@@ -19,6 +19,7 @@ public class Game1 : Core
     private int _wood;
     private MouseState _previousMouse;
     private Texture2D _character;
+    private Effect _treeSway;
     private bool _wasFullScreenTogglePressed;
 
     private Vector2 CharacterSize => new Vector2(_character.Width, _character.Height) * CharacterScale;
@@ -30,6 +31,7 @@ public class Game1 : Core
     protected override void LoadContent()
     {
         _character = MarioSprite.Create(Graphics.GraphicsDevice);
+        _treeSway = Content.Load<Effect>("TreeSway");
         _worldRenderer = new WorldRenderer(GraphicsDevice, SpriteBatch);
         _tree = new Rectangle(832, World.FloorY - 160, 96, 160);
         UpdateTitle();
@@ -72,7 +74,20 @@ public class Game1 : Core
 
         SpriteEffects effects = _player.FacingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
         SpriteBatch.Begin(samplerState: SamplerState.PointClamp);
-        _worldRenderer.DrawWorld(_woodBlocks, _tree, _treeHits);
+        _worldRenderer.DrawWorld(_woodBlocks);
+        SpriteBatch.End();
+
+        if (_treeHits < 3)
+        {
+            _treeSway.Parameters["Time"].SetValue((float)(gameTime.TotalGameTime.TotalSeconds % 1000));
+            SpriteBatch.Begin(samplerState: SamplerState.PointClamp, effect: _treeSway);
+            _worldRenderer.DrawTree(_tree);
+            SpriteBatch.End();
+        }
+
+        SpriteBatch.Begin(samplerState: SamplerState.PointClamp);
+        if (_treeHits < 3)
+            _worldRenderer.DrawTreeHits(_tree, _treeHits);
         SpriteBatch.Draw(_character, _player.Position, null, Color.White,
             0f, Vector2.Zero, CharacterScale, effects, 0f);
         _worldRenderer.DrawInventory(_wood);

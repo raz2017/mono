@@ -12,6 +12,7 @@ internal sealed class WorldRenderer : IDisposable
     private readonly GraphicsDevice _graphicsDevice;
     private readonly SpriteBatch _spriteBatch;
     private readonly Texture2D _pixel;
+    private readonly Texture2D _treeTexture;
 
     public WorldRenderer(GraphicsDevice graphicsDevice, SpriteBatch spriteBatch)
     {
@@ -19,13 +20,40 @@ internal sealed class WorldRenderer : IDisposable
         _spriteBatch = spriteBatch;
         _pixel = new Texture2D(graphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
+        _treeTexture = CreateTreeTexture(graphicsDevice);
     }
 
-    public void Dispose() => _pixel.Dispose();
+    public void Dispose()
+    {
+        _pixel.Dispose();
+        _treeTexture.Dispose();
+    }
+
+    private static Texture2D CreateTreeTexture(GraphicsDevice graphicsDevice)
+    {
+        const int width = 112, height = 160, padding = 8;
+        Color[] pixels = new Color[width * height];
+        void Paint(int x, int y, int w, int h, Color color)
+        {
+            for (int row = y; row < y + h; row++)
+                for (int column = x + padding; column < x + padding + w; column++)
+                    pixels[row * width + column] = color;
+        }
+        Paint(36, 64, 24, 96, new Color(111, 64, 31));
+        Paint(40, 80, 8, 64, new Color(154, 96, 44));
+        Paint(12, 24, 72, 64, new Color(38, 106, 48));
+        Paint(24, 8, 48, 80, new Color(48, 133, 55));
+        Paint(8, 40, 80, 32, new Color(48, 133, 55));
+        Paint(24, 24, 16, 16, new Color(77, 159, 64));
+        Paint(56, 40, 16, 16, new Color(77, 159, 64));
+        var texture = new Texture2D(graphicsDevice, width, height);
+        texture.SetData(pixels);
+        return texture;
+    }
 
     private void Fill(Rectangle rectangle, Color color) => _spriteBatch.Draw(_pixel, rectangle, color);
 
-    public void DrawWorld(IReadOnlyCollection<Point> woodBlocks, Rectangle tree, int treeHits)
+    public void DrawWorld(IReadOnlyCollection<Point> woodBlocks)
     {
         int width = _graphicsDevice.Viewport.Width;
         int height = _graphicsDevice.Viewport.Height;
@@ -34,20 +62,15 @@ internal sealed class WorldRenderer : IDisposable
         foreach (Point tile in woodBlocks)
             DrawWood(new Rectangle(tile.X * World.TileSize, tile.Y * World.TileSize, World.TileSize, World.TileSize));
 
-        if (treeHits >= 3)
-            return;
+    }
 
-        int x = tree.X;
-        int y = tree.Y;
-        Fill(new Rectangle(x + 36, y + 64, 24, 96), new Color(111, 64, 31));
-        Fill(new Rectangle(x + 40, y + 80, 8, 64), new Color(154, 96, 44));
-        Fill(new Rectangle(x + 12, y + 24, 72, 64), new Color(38, 106, 48));
-        Fill(new Rectangle(x + 24, y + 8, 48, 80), new Color(48, 133, 55));
-        Fill(new Rectangle(x + 8, y + 40, 80, 32), new Color(48, 133, 55));
-        Fill(new Rectangle(x + 24, y + 24, 16, 16), new Color(77, 159, 64));
-        Fill(new Rectangle(x + 56, y + 40, 16, 16), new Color(77, 159, 64));
+    public void DrawTree(Rectangle tree) =>
+        _spriteBatch.Draw(_treeTexture, new Vector2(tree.X - 8, tree.Y), Color.White);
+
+    public void DrawTreeHits(Rectangle tree, int treeHits)
+    {
         for (int i = 0; i < treeHits; i++)
-            Fill(new Rectangle(x + 40 + i * 8, y + 120, 8, 8), new Color(239, 205, 129));
+            Fill(new Rectangle(tree.X + 40 + i * 8, tree.Y + 120, 8, 8), new Color(239, 205, 129));
     }
 
     private void DrawWood(Rectangle block)
