@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace DungeonSlime;
+namespace Sandbox;
 
 internal sealed class WorldRenderer : IDisposable
 {

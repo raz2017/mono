@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary;
 
-namespace DungeonSlime;
+namespace Sandbox;
 
 public class Game1 : Core
 {
@@ -23,7 +23,7 @@ public class Game1 : Core
 
     private Vector2 CharacterSize => new Vector2(_character.Width, _character.Height) * CharacterScale;
 
-    public Game1() : base("Dungeon Slime", 1280, 720, false)
+    public Game1() : base("Sandbox", 1280, 720, false)
     {
     }
 
@@ -126,7 +126,7 @@ public class Game1 : Core
 
     private void UpdateTitle()
     {
-        Window.Title = $"Dungeon Slime | Wood: {_wood} | Space/A: jump | Left click: chop/remove | Right click: build";
+        Window.Title = $"Sandbox | Wood: {_wood} | Space/A: jump | Left click: chop/remove | Right click: build";
     }
 
     private void HandleFullScreenInput(KeyboardState keyboard, GamePadState gamePad)

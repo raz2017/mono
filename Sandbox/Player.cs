@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 
-namespace DungeonSlime;
+namespace Sandbox;
 
 internal sealed class Player
 {

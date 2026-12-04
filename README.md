@@ -1,4 +1,4 @@
-﻿# Mechanics Sandbox
+﻿# Sandbox
 
 A small pixel-art sandbox built with C#, .NET 10, and MonoGame.
 
@@ -9,7 +9,7 @@ A small pixel-art sandbox built with C#, .NET 10, and MonoGame.
 Install the .NET 10 SDK and a Vulkan-capable graphics driver, then run:
 
 ```sh
-dotnet run --project DungeonSlime/DungeonSlime.csproj
+dotnet run --project Sandbox/Sandbox.csproj
 ```
 
 ## Controls

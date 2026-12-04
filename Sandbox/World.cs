@@ -1,4 +1,4 @@
-namespace DungeonSlime;
+namespace Sandbox;
 
 internal static class World
 {
