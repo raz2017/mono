@@ -1,4 +1,4 @@
-﻿# Dungeon Slime
+﻿# Mechanics Sandbox
 
 A small pixel-art sandbox built with C#, .NET 10, and MonoGame.
 
