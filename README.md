@@ -15,7 +15,7 @@ dotnet run --project Sandbox/Sandbox.csproj
 ## Controls
 
 - Move with A/D, left/right arrows, or the gamepad stick or D-pad.
-- Jump with Space, W, Up, or gamepad A.
+- Jump with Space, W, Up, or gamepad A. 
 - Left-click a nearby tree three times to collect wood, or left-click a placed block to recover it.
 - Right-click nearby space above the floor to place a wood block. Blocks cost one wood and can be stood on.
 - Toggle fullscreen with F11, Alt+Enter, or gamepad Start. Press Escape or gamepad Back to exit.
